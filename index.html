@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChemicalHazard AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: нақты, сабырлы, инженерлік — төтенше жағдай пультінің тілі
+   IDEA: GHS қауіп жапсырмасы мен диспетчер пульті — хабарлама кіреді, жапсырма шығады
+   PICTURE: жұмыс істейтін жіктеуіш: мәтін енгізу, үлкен қызыл ромб-пиктограмма, қауіп деңгейінің шкаласы
+   COLOUR and TYPE: болат панель, қара, ақ, дабыл қызылы; Inter Tight + Inter
+   LAYOUT: тақырып жоғарыда, астында кең пульт; содан кейін класстар торы, әдістеме жолағы, метрикалар, футер */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0e1012,#eef1f3);--mute:light-dark(#4a535b,#a3acb4);--line:light-dark(#b4bcc3,#38414a);--red:#e8251a;--card:light-dark(#ffffff,#1b1f23);--sym:light-dark(#0e1012,#0e1012)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:700}h3{font-size:19px;font-weight:600;line-height:1.2}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+button,textarea{font:inherit}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.lead{color:var(--mute);max-width:66ch;margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+.nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px "Inter Tight",sans-serif;color:inherit;text-decoration:none}
+.brand svg{width:30px;height:30px}
+.links{display:flex;gap:4px;margin-left:auto}
+.links a{color:inherit;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:15px;opacity:.85}
+.links a:hover{opacity:1;background:rgba(127,127,127,.2)}
+@media(max-width:760px){.links{margin-left:0;width:100%}}
+@media(max-width:900px){.nav{position:static}}
+</style>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#top"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,6 94,50 50,94 6,50" fill="#fff" stroke="#e8251a" stroke-width="9"/><rect x="45" y="28" width="10" height="30" fill="#0e1012"/><rect x="45" y="64" width="10" height="10" fill="#0e1012"/></svg>ChemicalHazard AI</a>
+  <div class="links scroll">
+    <a href="#demo">Демо</a><a href="#classes">Қауіп класстары</a><a href="#method">Әдістеме</a><a href="#eval">Бағалау</a><a href="#about">Жоба туралы</a>
+  </div>
+</div></nav>
+
+<style>
+.hero{background:var(--panel);border-bottom:6px solid var(--red)}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:700;max-width:20ch}
+.hero .by{margin-top:14px;font-size:15px;color:var(--mute)}
+.hero .by b{color:var(--ink)}
+.console{margin-top:28px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;background:var(--card);border:2px solid var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 18px 40px -24px rgba(0,0,0,.5)}
+.inp{padding:22px;border-right:2px solid var(--ink);display:flex;flex-direction:column;gap:12px}
+.inp label{font-weight:600}
+textarea{width:100%;min-height:150px;resize:vertical;padding:14px;font-size:16px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:14px}
+.presets button:hover{border-color:var(--ink)}
+.go{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:46px;padding:0 22px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin:0}
+.out{padding:22px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-content:start}
+.out .pic svg{width:150px;height:150px;display:block}
+.cls{font:700 clamp(24px,3vw,32px)/1.1 "Inter Tight",sans-serif}
+.cls small{display:block;font:500 14px Inter,sans-serif;color:var(--mute);margin-top:6px}
+.meter{grid-column:1/-1}
+.scale{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+.scale div{height:14px;border-radius:3px;background:var(--line);transition:background .4s}
+.scale div.on:nth-child(1){background:#5c9e3c}.scale div.on:nth-child(2){background:#e6b400}.scale div.on:nth-child(3){background:#f0700f}.scale div.on:nth-child(4){background:var(--red)}
+.lv{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.kv{grid-column:1/-1;display:grid;gap:10px}
+.kv h4{margin:0 0 4px;font-size:14px;color:var(--mute);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{background:var(--panel);padding:3px 10px;border-radius:5px;font-size:14px}
+.kv ul{margin:0;padding-left:20px}
+.conf{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist{margin-top:18px}
+.hist ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.hist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px}
+.hist li i{font-style:normal;font-weight:600;white-space:nowrap}
+.hist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.dot{width:12px;height:12px;border-radius:50%}
+@media(max-width:820px){.console{grid-template-columns:minmax(0,1fr)}.inp{border-right:0;border-bottom:2px solid var(--ink)}}
+@media(max-width:460px){.out{grid-template-columns:minmax(0,1fr)}.out .pic svg{width:120px;height:120px}}
+</style>
+<header class="band hero" id="top"><div class="wrap">
+  <h1>ChemicalHazard AI — химиялық қауіп туралы хабарламаларды жіктеу жүйесі</h1>
+  <p class="lead">Жасанды интеллект негізіндегі жүйе төтенше жағдай хабарламаларын (қоңырау жазбалары, SMS, әлеуметтік желі посттары) оқып, химиялық қауіптің түрін және деңгейін анықтайды. Диспетчер бірнеше секундта қай қызметті және қандай қорғаныс құралдарын жіберу керегін біледі.</p>
+  <p class="by">Жоба авторы: <b>Калиева Ляйля</b></p>
+
+  <section class="console" id="demo" aria-label="Жіктеу демосы">
+    <div class="inp">
+      <label for="msg">Хабарлама мәтіні (қазақша немесе орысша)</label>
+      <textarea id="msg">Зауыт маңында қатты хлор иісі шығып жатыр, бірнеше адамның тынысы тарылды, мектеп жанында тұрғындар бар.</textarea>
+      <div class="presets" id="presets"></div>
+      <div class="go">
+        <button class="btn" id="run">Жіктеу</button>
+        <button class="btn ghost" id="clear">Тазалау</button>
+      </div>
+      <p class="note">Демо нұсқа: браузерде кілт сөздер мен салмақтарға негізделген жеңіл модель жұмыс істейді. Мысал хабарламалар ойдан құрастырылған.</p>
+    </div>
+    <div class="out" aria-live="polite">
+      <div class="pic" id="pic"></div>
+      <div>
+        <div class="cls" id="cls">—</div>
+        <p class="conf" id="conf"></p>
+      </div>
+      <div class="meter">
+        <strong>Қауіп деңгейі: <span id="lvl">—</span></strong>
+        <div class="scale" id="scale"><div></div><div></div><div></div><div></div></div>
+        <div class="lv"><span>Төмен</span><span>Орташа</span><span>Жоғары</span><span>Төтенше</span></div>
+      </div>
+      <div class="kv">
+        <div><h4>Анықталған белгілер</h4><div class="tags" id="tags"></div></div>
+        <div><h4>Ұсынылатын әрекеттер</h4><ul id="acts"></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hist"><strong>Соңғы жіктелген хабарламалар</strong><ol id="hist"></ol></div>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:28px}
+.card{border:1.5px solid var(--line);border-radius:10px;padding:18px;background:var(--card);display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:start}
+.card svg{width:72px;height:72px}
+.card p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.card .ex{font-size:14px;color:var(--ink);margin-top:8px}
+</style>
+<section class="band" id="classes"><div class="wrap">
+  <h2>Жүйе ажырататын жеті класс</h2>
+  <p class="lead">Класстар Біріккен әлемдік жүйенің (GHS) қауіп пиктограммаларына сәйкестендірілген, сондықтан нәтиже құтқарушылар мен зертханашыларға бірден түсінікті.</p>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<style>
+.method{background:var(--panel)}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:28px;counter-reset:s}
+.step{position:relative;padding:18px 16px 18px 0;border-top:4px solid var(--ink)}
+.step::before{content:"";position:absolute;top:-10px;left:0;width:16px;height:16px;border-radius:50%;background:var(--red);border:3px solid var(--panel)}
+.step h3{margin-top:8px;font-size:17px}
+.step p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+@media(max-width:980px){.flow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}}
+@media(max-width:560px){.flow{grid-template-columns:minmax(0,1fr)}.step{border-top:0;border-left:4px solid var(--ink);padding:4px 0 18px 20px}.step::before{top:2px;left:-10px}}
+.tech{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tech span{border:1.5px solid var(--ink);border-radius:6px;padding:6px 12px;font-size:15px;font-weight:500}
+</style>
+<section class="band method" id="method"><div class="wrap">
+  <h2>Хабарлама қалай жіктеледі</h2>
+  <p class="lead">Табиғи тілді өңдеу (NLP) конвейері қазақ және орыс тілдеріндегі қысқа, қателері бар, асығыс жазылған мәтіндермен жұмыс істеуге бейімделген.</p>
+  <div class="flow">
+    <div class="step"><h3>Қабылдау</h3><p>112 диспетчерлік жазбалары, SMS, мессенджер және әлеуметтік желі хабарламалары бір ағынға жиналады.</p></div>
+    <div class="step"><h3>Алдын ала өңдеу</h3><p>Тілді анықтау, тазалау, токенизация, лемматизация, емле қателерін түзету.</p></div>
+    <div class="step"><h3>Белгілер</h3><p>TF-IDF векторлары және көптілді BERT эмбеддингтері; зат атаулары (хлор, аммиак) жеке тану.</p></div>
+    <div class="step"><h3>Жіктеу</h3><p>Нейрондық желі хабарламаны жеті класқа бөліп, әр класс үшін ықтималдық береді.</p></div>
+    <div class="step"><h3>Деңгейді бағалау</h3><p>Зардап шеккендер, адам көп шоғырланған орын, таралу белгілері бойынша қауіп деңгейі есептеледі.</p></div>
+    <div class="step"><h3>Шешім</h3><p>Диспетчерге класс, деңгей және іс-әрекет тізімі көрсетіледі; соңғы шешімді адам қабылдайды.</p></div>
+  </div>
+  <div class="tech"><span>Python</span><span>scikit-learn</span><span>PyTorch</span><span>Hugging Face Transformers</span><span>multilingual BERT</span><span>FastAPI</span><span>HTML / JavaScript</span></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:28px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:600;white-space:nowrap}
+.callout{border-left:6px solid var(--red);background:var(--panel);padding:18px 20px;border-radius:0 10px 10px 0}
+.callout p{margin:8px 0 0}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<section class="band" id="eval"><div class="wrap">
+  <h2>Модель сапасы қалай бағаланады</h2>
+  <div class="two">
+    <table class="stack">
+      <thead><tr><th>Метрика</th><th>Не көрсетеді</th></tr></thead>
+      <tbody>
+        <tr><td>Accuracy</td><td>Барлық хабарламаның қаншасы дұрыс жіктелгенін</td></tr>
+        <tr><td>Precision</td><td>«Улы зат» деген жауаптардың қаншасы шынымен улы зат екенін — жалған дабылдардың аздығын</td></tr>
+        <tr><td>Recall</td><td>Нақты улы зат оқиғаларының қаншасын жүйе тапқанын — қауіпті өткізіп алмауды</td></tr>
+        <tr><td>F1-score</td><td>Precision мен Recall арасындағы теңгерім</td></tr>
+        <tr><td>Confusion matrix</td><td>Қай класстар бір-бірімен жиі шатасатынын</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <h3>Неге Recall басым маңызды</h3>
+      <p>Химиялық авария кезінде нақты қауіпті «қауіпсіз» деп бағалау жалған дабылдан әлдеқайда қымбатқа түседі. Сондықтан жоғары қауіпті класстар үшін модель шегі Recall жоғары болатындай етіп бапталады, ал күмәнді жағдайлар міндетті түрде диспетчердің тексеруіне жіберіледі.</p>
+      <p>Деректер жиынтығы: төтенше жағдай хабарламаларының үлгілері қолмен белгіленеді, оқыту, валидация және тест бөліктеріне 70/15/15 қатынасында бөлінеді.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.about{background:var(--ink);color:var(--bg)}
+.about .lead{color:inherit;opacity:.8}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.cols h3{font-size:18px}.cols p{margin:8px 0 0;opacity:.82;font-size:15px}
+.sos{margin-top:32px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;border:2px solid var(--red);border-radius:10px;padding:16px 20px}
+.sos b{font:700 40px "Inter Tight",sans-serif;color:var(--red)}
+footer{padding:20px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band about" id="about"><div class="wrap">
+  <h2>Жоба туралы</h2>
+  <p class="lead">ChemicalHazard AI өнеркәсіптік кәсіпорындары көп аймақтарда төтенше қызметтердің жұмысын жылдамдатуға арналған. Мақсат — хабарламаны қабылдаудан бастап дұрыс бригаданы жіберуге дейінгі уақытты қысқарту.</p>
+  <div class="cols">
+    <div><h3>Мәселе</h3><p>Диспетчерге бір мезетте көп хабарлама келеді, олардың көбі асығыс, толық емес. Химиялық қауіпті кеш тану адамдардың денсаулығына қауіп төндіреді.</p></div>
+    <div><h3>Шешім</h3><p>Мәтінді автоматты жіктеу, қауіп деңгейін бағалау және GHS стандартына сай нақты іс-әрекет ұсыныстары.</p></div>
+    <div><h3>Даму жоспары</h3><p>Дауыстық қоңырауларды мәтінге айналдыру, геолокация бойынша картаға шығару, кәсіпорындардың химиялық заттар тізілімімен байланыстыру.</p></div>
+  </div>
+  <div class="sos"><b>112</b><span>Нақты химиялық авария немесе улану кезінде бірден Қазақстанның бірыңғай құтқару нөміріне қоңырау шалыңыз. Бұл сайт оқу жобасы және жедел көмекті алмастырмайды.</span></div>
+</div></section>
+
+<footer><div class="wrap"><span>© 2026 ChemicalHazard AI · Калиева Ляйля</span><span>Оқу-зерттеу жобасы</span></div></footer>
+
+<script>
+{
+const D='<polygon points="50,5 95,50 50,95 5,50" fill="#fff" stroke="#e8251a" stroke-width="8" stroke-linejoin="round"/>';
+const S={
+ toxic:'<circle cx="50" cy="42" r="13" fill="#0e1012"/><rect x="43" y="50" width="14" height="8" fill="#0e1012"/><circle cx="45" cy="41" r="3.5" fill="#fff"/><circle cx="55" cy="41" r="3.5" fill="#fff"/><path d="M32 60l36 12M68 60L32 72" stroke="#0e1012" stroke-width="5" stroke-linecap="round"/>',
+ flame:'<path d="M50 72c-11 0-17-7-17-15 0-9 8-12 9-22 6 4 8 10 7 15 3-2 5-6 5-10 7 6 12 11 12 18 0 8-6 14-16 14z" fill="#0e1012"/><rect x="31" y="74" width="38" height="4" fill="#0e1012"/>',
+ explode:'<circle cx="50" cy="56" r="11" fill="#0e1012"/><g stroke="#0e1012" stroke-width="4" stroke-linecap="round"><path d="M50 27v10M33 34l6 7M67 34l-6 7M27 52h9M64 52h9M34 72l6-5M66 72l-6-5"/></g>',
+ corrode:'<path d="M30 34l10 6M58 34l10 6" stroke="#0e1012" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="50" r="3.5" fill="#0e1012"/><circle cx="68" cy="50" r="3.5" fill="#0e1012"/><rect x="30" y="58" width="16" height="10" rx="2" fill="#0e1012"/><path d="M56 70h18v-8l-6 3-6-4-6 3z" fill="#0e1012"/>',
+ oxid:'<circle cx="50" cy="62" r="12" fill="none" stroke="#0e1012" stroke-width="5"/><path d="M50 50c-7 0-10-5-10-9 0-6 5-8 6-14 4 3 5 7 4 10 2-1 3-4 3-6 5 4 7 7 7 11 0 5-4 8-10 8z" fill="#0e1012"/>',
+ env:'<path d="M30 70h40" stroke="#0e1012" stroke-width="4"/><path d="M38 66V44M38 44l-8 10M38 48l7 8" stroke="#0e1012" stroke-width="3.5" stroke-linecap="round"/><path d="M50 60c6-7 14-7 18 0-4 6-12 6-18 0zm0 0l-5-4v8z" fill="#0e1012"/>',
+ info:'<rect x="45" y="27" width="10" height="30" rx="2" fill="#0e1012"/><rect x="45" y="63" width="10" height="10" rx="2" fill="#0e1012"/>'
+};
+const pic=k=>`<svg viewBox="0 0 100 100" aria-hidden="true">${D}${S[k]}</svg>`;
+
+const C=[
+ {id:'toxic',name:'Улы заттар',ru:'Токсичные вещества',w:3,icon:'toxic',d:'Улы газдардың, булардың немесе сұйықтықтардың шығуы: хлор, аммиак, күкіртсутек.',ex:'«Цехтан аммиак иісі шығып тұр, жұмысшылардың басы айналды»',
+  k:['хлор','аммиак','улы','улан','күкіртсутек','газ шық','иіс','тыныс','тұншық','ядовит','отравл','токсич','аммиак','запах','удушь','задыха','сероводород'],
+  a:['Аймақты оқшаулап, адамдарды желге қарсы бағытта эвакуациялау','Газқағар мен оқшаулағыш противогаз қолдану','Зардап шеккендерді таза ауаға шығарып, жедел жәрдем шақыру']},
+ {id:'flame',name:'Тұтанғыш заттар',ru:'Легковоспламеняющиеся',w:2,icon:'flame',d:'Жанармай, еріткіш, газдың жануы немесе тұтану қаупі.',ex:'«Жанармай құю бекетінде бензин төгіліп, түтін шығып жатыр»',
+  k:['өрт','жалын','жанып','жану','тұтан','бензин','түтін','еріткіш','пожар','огонь','горит','возгор','дым','бензин','растворит','пламя'],
+  a:['Тұтану көздерін жою, электр қуатын өшіру','Өрт сөндіру бөлімін шақыру, көбікті сөндіргіш дайындау','Қауіпсіздік аймағын кемінде 50 м-ге кеңейту']},
+ {id:'explode',name:'Жарылғыш заттар',ru:'Взрывчатые',w:3,icon:'explode',d:'Жарылыс болған немесе жарылыс қаупі бар жағдайлар: газ баллоны, қысымдағы ыдыстар.',ex:'«Қоймада газ баллоны ысып, ысқырған дыбыс шығып тұр»',
+  k:['жарыл','баллон','детонат','қопарыл','взрыв','взорв','баллон','детонац','хлопок'],
+  a:['Адамдарды кемінде 300 м қашықтыққа дереу эвакуациялау','Мина-жарылыс қызметі мен полицияны шақыру','Ұялы телефон мен радионы оқиға орнына жақын пайдаланбау']},
+ {id:'corrode',name:'Коррозиялық заттар',ru:'Коррозионные',w:2,icon:'corrode',d:'Қышқылдар мен сілтілердің төгілуі, теріні және металды күйдіру.',ex:'«Зертханада күкірт қышқылы төгіліп, студенттің қолы күйді»',
+  k:['қышқыл','сілті','күйдір','күйді','каустик','кислот','щелоч','ожог','разъед','каустич'],
+  a:['Химиялық қорғаныс киімі мен бетперде кию','Теріні 15 минут бойы ағын сумен жуу','Төгілген затты бейтараптандырғыш сорбентпен жабу']},
+ {id:'oxid',name:'Тотықтырғыштар',ru:'Окислители',w:2,icon:'oxid',d:'Жануды күшейтетін заттар: пероксидтер, нитраттар, аммиак селитрасы.',ex:'«Қоймада аммиак селитрасы салынған қаптар жыртылып жатыр»',
+  k:['тотықтыр','пероксид','нитрат','селитра','перманганат','окислит','перекис','селитр','нитрат'],
+  a:['Жанғыш материалдардан бөлек сақтау, араластырмау','Өрт сөндіру бөлімін алдын ала хабардар ету','Шаңды желдетпей, ылғалды тәсілмен жинау']},
+ {id:'env',name:'Қоршаған ортаға қауіпті',ru:'Опасные для среды',w:2,icon:'env',d:'Өзенге, топыраққа, жер асты суларына химиялық заттардың төгілуі.',ex:'«Өзенге белгісіз май тәрізді сұйықтық ағып, балықтар өліп жатыр»',
+  k:['өзен','көл','топырақ','балық','төгіл','ағынды','мұнай','ластан','су қойм','река','озер','почв','рыб','разлив','сброс','нефт','загрязн'],
+  a:['Төгілуді тосқауылдармен шектеу, суға таралуын тоқтату','Экология департаментін және су шаруашылығын хабардар ету','Су және топырақ сынамаларын алу']},
+ {id:'info',name:'Ақпараттық / қауіп анықталмады',ru:'Нет угрозы',w:0,icon:'info',d:'Химиялық қауіп белгілері жоқ хабарламалар немесе жалпы сұрақтар.',ex:'«Химиялық қауіпсіздік оқу-жаттығуы қашан өтеді?»',
+  k:[],a:['Хабарламаны тіркеп, қажет болса азаматқа кері байланыс беру','Күмән болса, диспетчер қосымша нақтылайды']}
+];
+const HI=['адам','зардап','аурухана','эвакуац','бала','мектеп','балабақша','есін','тұрғын','көп','жұмысшы','студент','пострадав','госпитал','люди','школ','дет','без сознан','жител','рабоч'];
+const MD=['қатты','үлкен','тарал','жайыл','бірнеше','күшті','сильн','больш','распростран','несколько'];
+const LO=['аз','кішкене','шамалы','азғантай','небольш','слаб','немного'];
+const LV=['Төмен','Орташа','Жоғары','Төтенше'],COL=['#5c9e3c','#e6b400','#f0700f','#e8251a'];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uniq=a=>[...new Set(a)];
+
+$('grid').innerHTML=C.map(c=>`<article class="card">${pic(c.icon)}<div><h3>${c.name}</h3><p>${c.d}</p><p class="ex">${c.ex}</p></div></article>`).join('');
+$('presets').innerHTML=C.slice(0,6).map((c,i)=>`<button data-i="${i}">${c.name}</button>`).join('');
+
+function classify(t){
+  const s=t.toLowerCase();
+  const sc=C.map(c=>{const hit=uniq(c.k.filter(k=>s.includes(k)));return{c,hit,v:hit.length}});
+  const tot=sc.reduce((a,b)=>a+b.v,0);
+  if(!tot) return {c:C[6],p:.9,hit:[],lvl:0};
+  sc.sort((a,b)=>b.v-a.v||b.c.w-a.c.w);
+  const top=sc[0],p=Math.min(.97,.45+.5*top.v/tot);
+  const hi=HI.filter(k=>s.includes(k)),md=MD.filter(k=>s.includes(k)),lo=LO.filter(k=>s.includes(k));
+  let lvl=top.c.w-1+(hi.length?1:0)+(md.length?.5:0)-(lo.length?1:0)+(sc[1]&&sc[1].v?.5:0);
+  lvl=Math.max(0,Math.min(3,Math.round(lvl)));
+  return {c:top.c,p,hit:uniq([...top.hit,...hi,...md]),lvl,second:sc[1]&&sc[1].v?sc[1].c:null};
+}
+let hist=[];
+try{hist=JSON.parse(localStorage.getItem('chai-hist')||'[]')}catch(e){hist=[]}
+function drawHist(){
+  $('hist').innerHTML=hist.length?hist.map(h=>`<li><span class="dot" style="background:${COL[h.l]}"></span><span>${esc(h.t)}</span><i>${esc(h.n)}</i></li>`).join(''):'<li><span></span><span>Әлі хабарлама жоқ</span><i></i></li>';
+}
+function run(save){
+  const t=$('msg').value.trim();
+  if(!t){$('cls').textContent='Мәтін енгізіңіз';return}
+  const r=classify(t);
+  $('pic').innerHTML=pic(r.c.icon);
+  $('cls').innerHTML=`${r.c.name}<small>${r.c.ru}${r.second?' · қосымша белгі: '+r.second.name:''}</small>`;
+  $('conf').textContent='Сенімділік: '+Math.round(r.p*100)+'%';
+  $('lvl').textContent=LV[r.lvl];
+  [...$('scale').children].forEach((d,i)=>d.classList.toggle('on',i<=r.lvl));
+  $('tags').innerHTML=r.hit.length?r.hit.map(h=>`<span>${esc(h)}</span>`).join(''):'<span>химиялық белгі табылмады</span>';
+  $('acts').innerHTML=r.c.a.map(a=>`<li>${a}</li>`).join('')+(r.lvl>=2?'<li><b>112</b> бірыңғай құтқару қызметін дереу хабардар ету</li>':'');
+  if(save){hist=[{t,n:r.c.name,l:r.lvl},...hist.filter(h=>h.t!==t)].slice(0,5);try{localStorage.setItem('chai-hist',JSON.stringify(hist))}catch(e){}drawHist()}
+}
+$('run').addEventListener('click',()=>run(true));
+$('clear').addEventListener('click',()=>{$('msg').value='';$('msg').focus()});
+$('msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))run(true)});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('msg').value=C[b.dataset.i].ex.replace(/[«»]/g,'');run(true)});
+drawHist();run(false);
+}
+</script>
+</body>
+</html>
